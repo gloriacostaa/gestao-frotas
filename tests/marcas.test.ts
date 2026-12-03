@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { marcaOficial, sugerirMarcas } from "@/lib/marcas";
+import { marcaOficial, sugerirMarcas, sugerirModelos } from "@/lib/marcas";
 import { veiculoSchema } from "@/lib/schemas";
 
 describe("marcas", () => {
@@ -19,5 +19,16 @@ describe("marcas", () => {
   it("grava a marca com a grafia oficial", () => {
     const r = veiculoSchema.parse({ placa: "ABC1234", marca: "fiat", modelo: "Uno", km_atual: 0 });
     expect(r.marca).toBe("Fiat");
+  });
+});
+
+describe("modelos", () => {
+  it("sugere modelos da marca escolhida", () => {
+    expect(sugerirModelos("Fiat", "st")).toEqual(["Strada", "Fastback"]); // começa com "st" primeiro
+    expect(sugerirModelos("fiat", "")).toContain("Toro");
+  });
+  it("sem marca válida não sugere modelos", () => {
+    expect(sugerirModelos("", "st")).toEqual([]);
+    expect(sugerirModelos("Volkswagem", "go")).toEqual([]);
   });
 });

@@ -3,9 +3,11 @@ import { useCallback, useEffect, useState } from "react";
 import { toast } from "sonner";
 import { api, ErroApi } from "@/lib/api";
 import { formatKm, formatPlaca } from "@/lib/format";
-import type { Veiculo } from "@/lib/tipos";
+import type { Utilizacao, Veiculo } from "@/lib/tipos";
 import { StatusBadge } from "@/components/StatusBadge";
-import { CampoMarca } from "@/components/CampoMarca";
+import { CampoMarca, CampoModelo } from "@/components/CampoMarca";
+import { FormRetirada } from "@/components/FormRetirada";
+import { ModalDevolucao } from "@/components/ModalDevolucao";
 import { Botao, Campo, Card, Carregando, Modal, Selecao, Titulo, Vazio } from "@/components/ui";
 
 type Form = { placa: string; marca: string; modelo: string; km_atual: string };
@@ -20,6 +22,8 @@ export default function VeiculosPage() {
   const [form, setForm] = useState<Form>(VAZIO);
   const [erros, setErros] = useState<Partial<Record<keyof Form, string>>>({});
   const [salvando, setSalvando] = useState(false);
+  const [retirando, setRetirando] = useState<Veiculo | null>(null);
+  const [devolvendo, setDevolvendo] = useState<Utilizacao | null>(null);
 
   const carregar = useCallback(() => {
     const p = new URLSearchParams();
@@ -68,6 +72,20 @@ export default function VeiculosPage() {
       else toast.error(e.message);
     } finally {
       setSalvando(false);
+    }
+  }
+
+  /** Busca a utilização em aberto do veículo para abrir a devolução. */
+  async function abrirDevolucao(v: Veiculo) {
+    try {
+      const [aberta] = await api<Utilizacao[]>(`/api/utilizacoes?veiculo=${v.id}&situacao=aberta`);
+      if (aberta) setDevolvendo(aberta);
+      else {
+        toast.error("Este veículo não tem utilização em aberto.");
+        carregar();
+      }
+    } catch (e) {
+      toast.error((e as Error).message);
     }
   }
 
@@ -131,10 +149,17 @@ export default function VeiculosPage() {
                     <td className="px-4 py-3">
                       <StatusBadge status={v.status} />
                     </td>
-                    <td className="px-4 py-3 text-right">
-                      <button onClick={() => abrirEdicao(v)} className="font-medium text-blue-600 hover:underline">
-                        Editar
-                      </button>
+                    <td className="px-4 py-3">
+                      <div className="flex items-center justify-end gap-3 whitespace-nowrap">
+                        {v.status === "disponivel" ? (
+                          <Botao variante="secundario" className="px-3 py-1" onClick={() => setRetirando(v)}>Retirar</Botao>
+                        ) : (
+                          <Botao variante="secundario" className="px-3 py-1" onClick={() => abrirDevolucao(v)}>Devolver</Botao>
+                        )}
+                        <button onClick={() => abrirEdicao(v)} className="font-medium text-blue-600 hover:underline">
+                          Editar
+                        </button>
+                      </div>
                     </td>
                   </tr>
                 ))}
@@ -150,7 +175,7 @@ export default function VeiculosPage() {
             placeholder="ABC-1D23" maxLength={8} autoFocus ajuda="Padrão antigo (ABC-1234) ou Mercosul (ABC-1D23)." />
           <div className="grid grid-cols-2 gap-4">
             <CampoMarca valor={form.marca} onChange={(marca) => setForm((f) => ({ ...f, marca }))} erro={erros.marca} />
-            <Campo rotulo="Modelo" value={form.modelo} onChange={set("modelo")} erro={erros.modelo} placeholder="Strada" />
+            <CampoModelo marca={form.marca} valor={form.modelo} onChange={(modelo) => setForm((f) => ({ ...f, modelo }))} erro={erros.modelo} />
           </div>
           <Campo rotulo="Quilometragem atual" type="number" min={editando?.km_atual ?? 0} inputMode="numeric"
             value={form.km_atual} onChange={set("km_atual")} erro={erros.km_atual}
@@ -168,6 +193,22 @@ export default function VeiculosPage() {
           </div>
         </form>
       </Modal>
+
+      <Modal titulo="Registrar retirada" aberto={!!retirando} onFechar={() => setRetirando(null)}>
+        {retirando && (
+          <FormRetirada
+            veiculos={[retirando]}
+            veiculoFixo={retirando}
+            onCancelar={() => setRetirando(null)}
+            onRecarregar={carregar}
+            onSucesso={() => {
+              setRetirando(null);
+              carregar();
+            }}
+          />
+        )}
+      </Modal>
+      <ModalDevolucao utilizacao={devolvendo} onFechar={() => setDevolvendo(null)} onSucesso={carregar} />
     </>
   );
 }
