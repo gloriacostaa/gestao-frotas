@@ -2,7 +2,9 @@
 
 Sistema web simplificado para gerenciar a frota de veículos de uma empresa: cadastro de veículos e controle das utilizações (retirada e devolução) pelos colaboradores.
 
-**🔗 Online:** _(link da Vercel)_
+**🔗 Online:** https://gestao-frotas-steel.vercel.app
+
+**📦 Código:** https://github.com/gloriacostaa/gestao-frotas
 
 > Todos os dados são fictícios.
 
