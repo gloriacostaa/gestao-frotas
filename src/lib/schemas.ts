@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { normalizarPlaca, placaValida } from "./placa";
+import { marcaOficial } from "./marcas";
 
 const km = z.coerce
   .number({ invalid_type_error: "Informe a quilometragem." })
@@ -16,7 +17,14 @@ export const veiculoSchema = z.object({
     .string({ required_error: "Informe a placa." })
     .transform(normalizarPlaca)
     .refine(placaValida, "Placa inválida. Use o formato ABC1234 ou ABC1D23."),
-  marca: texto("a marca"),
+  marca: texto("a marca").transform((m, ctx) => {
+    const oficial = marcaOficial(m);
+    if (!oficial) {
+      ctx.addIssue({ code: z.ZodIssueCode.custom, message: "Escolha uma marca da lista." });
+      return z.NEVER;
+    }
+    return oficial;
+  }),
   modelo: texto("o modelo"),
   km_atual: km,
 });

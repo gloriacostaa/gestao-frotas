@@ -23,7 +23,7 @@ describe("validação de veículo", () => {
     expect(veiculoSchema.safeParse({ placa: "ABC1234", marca: " ", modelo: "Uno", km_atual: 0 }).success).toBe(false);
   });
   it("entrega a placa normalizada", () => {
-    const r = veiculoSchema.parse({ placa: "abc-1d23", marca: "Fiat", modelo: "Uno", km_atual: "100" });
+    const r = veiculoSchema.parse({ placa: "abc-1d23", marca: "fiat", modelo: "Uno", km_atual: "100" });
     expect(r).toEqual({ placa: "ABC1D23", marca: "Fiat", modelo: "Uno", km_atual: 100 });
   });
 });

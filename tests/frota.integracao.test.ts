@@ -24,7 +24,7 @@ async function limpar() {
 
 let seq = 0;
 const placaTeste = () => `TST${Math.floor(Math.random() * 10)}A${String(++seq).padStart(2, "0")}`;
-const novoVeiculo = (km = 1000) => criarVeiculo({ placa: placaTeste(), marca: "Teste", modelo: "Integração", km_atual: km });
+const novoVeiculo = (km = 1000) => criarVeiculo({ placa: placaTeste(), marca: "Fiat", modelo: "Teste Integração", km_atual: km });
 const agora = () => new Date().toISOString();
 
 describe.skipIf(!temCredenciais)("regras da frota (Supabase)", () => {
@@ -91,7 +91,7 @@ describe.skipIf(!temCredenciais)("regras da frota (Supabase)", () => {
   it("não permite placa duplicada, mesmo digitada de outro jeito", async () => {
     const v: Veiculo = await novoVeiculo();
     const comHifen = `${v.placa.slice(0, 3)}-${v.placa.slice(3)}`.toLowerCase();
-    await expect(criarVeiculo({ placa: comHifen, marca: "X", modelo: "Y", km_atual: 0 })).rejects.toThrow(
+    await expect(criarVeiculo({ placa: comHifen, marca: "Ford", modelo: "Y", km_atual: 0 })).rejects.toThrow(
       /Já existe um veículo/,
     );
   });

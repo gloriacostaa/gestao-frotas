@@ -5,6 +5,7 @@ import { api, ErroApi } from "@/lib/api";
 import { formatKm, formatPlaca } from "@/lib/format";
 import type { Veiculo } from "@/lib/tipos";
 import { StatusBadge } from "@/components/StatusBadge";
+import { CampoMarca } from "@/components/CampoMarca";
 import { Botao, Campo, Card, Carregando, Modal, Selecao, Titulo, Vazio } from "@/components/ui";
 
 type Form = { placa: string; marca: string; modelo: string; km_atual: string };
@@ -148,7 +149,7 @@ export default function VeiculosPage() {
           <Campo rotulo="Placa" value={form.placa} onChange={set("placa")} erro={erros.placa}
             placeholder="ABC-1D23" maxLength={8} autoFocus ajuda="Padrão antigo (ABC-1234) ou Mercosul (ABC-1D23)." />
           <div className="grid grid-cols-2 gap-4">
-            <Campo rotulo="Marca" value={form.marca} onChange={set("marca")} erro={erros.marca} placeholder="Fiat" />
+            <CampoMarca valor={form.marca} onChange={(marca) => setForm((f) => ({ ...f, marca }))} erro={erros.marca} />
             <Campo rotulo="Modelo" value={form.modelo} onChange={set("modelo")} erro={erros.modelo} placeholder="Strada" />
           </div>
           <Campo rotulo="Quilometragem atual" type="number" min={editando?.km_atual ?? 0} inputMode="numeric"
