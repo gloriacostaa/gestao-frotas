@@ -73,7 +73,7 @@ docs/superpowers/specs/       documento de design
 ```bash
 npm install
 cp .env.example .env.local     # preencha SUPABASE_URL e SUPABASE_SERVICE_ROLE_KEY
-# No SQL Editor do Supabase, rode supabase/migrations/001_schema.sql e depois supabase/seed.sql
+# No SQL Editor do Supabase, rode em ordem os arquivos de supabase/migrations/ e depois supabase/seed.sql
 npm run dev                    # http://localhost:3000
 ```
 
