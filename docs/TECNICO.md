@@ -103,7 +103,7 @@ src/
     placa.ts, format.ts, tipos.ts, supabase.ts, api.ts
 supabase/
   migrations/                 001_schema.sql, 002_grants_service_role.sql,
-                              003_padroniza_colaborador.sql
+                              003_padroniza_colaborador.sql, 004_tipo_combustivel.sql
   seed.sql                    Dados fictícios
 tests/                        Vitest (unitários + integração)
 docs/                         Esta documentação, manual e design
@@ -123,6 +123,7 @@ erDiagram
     text modelo
     int km_atual "≥ 0"
     text status "disponivel | em_uso"
+    text combustivel "flex | gasolina | etanol | diesel | eletrico | hibrido | gnv"
     timestamptz created_at
     timestamptz updated_at
   }
@@ -186,8 +187,8 @@ Base: `https://gestao-frotas-steel.vercel.app/api`. Corpo e respostas em JSON �
 | Método | Rota | Descrição |
 |---|---|---|
 | GET | `/dashboard` | `{ total, disponiveis, em_uso, km_total }` |
-| GET | `/veiculos?busca=&status=` | Lista (busca em placa/marca/modelo; `status` = `disponivel` \| `em_uso`) |
-| POST | `/veiculos` | Cadastra `{ placa, marca, modelo, km_atual }` |
+| GET | `/veiculos?busca=&status=&combustivel=` | Lista (busca em placa/marca/modelo; `status` = `disponivel` \| `em_uso`; `combustivel` = `flex` \| `gasolina` \| `etanol` \| `diesel` \| `eletrico` \| `hibrido` \| `gnv`) |
+| POST | `/veiculos` | Cadastra `{ placa, marca, modelo, km_atual, combustivel }` |
 | GET | `/veiculos/:id` | Consulta um veículo |
 | PATCH | `/veiculos/:id` | Edita (campos parciais; status não é editável) |
 | GET | `/utilizacoes?veiculo=&colaborador=&de=&ate=&situacao=` | Histórico (`situacao` = `aberta` \| `encerrada`; datas ISO) |
@@ -240,14 +241,14 @@ curl -X POST $BASE/utilizacoes -H "Content-Type: application/json" \
 npm test
 ```
 
-**25 testes** (Vitest):
+**26 testes** (Vitest):
 
 | Arquivo | Tipo | O que cobre |
 |---|---|---|
 | `tests/placa.test.ts` | unitário | Normalização e formatos de placa; validação do cadastro |
 | `tests/marcas.test.ts` | unitário | Sugestão de marcas/modelos, grafia oficial, marca inválida recusada |
 | `tests/nome.test.ts` | unitário | Nome do colaborador padronizado (maiúsculas, partículas, acentos) |
-| `tests/frota.integracao.test.ts` | integração (Supabase real) | Retirada: status **disponível → em uso** e km atualizada · Devolução: **em uso → disponível**, km atualizada, km percorrida calculada · Retirada de veículo em uso recusada · Km de saída/retorno inválidas · Devolução duplicada · **Placa duplicada** (inclusive com hífen/minúsculas) · Km não diminui na edição · Nome do colaborador padronizado pelo próprio banco · Dashboard reflete as operações |
+| `tests/frota.integracao.test.ts` | integração (Supabase real) | Retirada: status **disponível → em uso** e km atualizada · Devolução: **em uso → disponível**, km atualizada, km percorrida calculada · Retirada de veículo em uso recusada · Km de saída/retorno inválidas · Devolução duplicada · **Placa duplicada** (inclusive com hífen/minúsculas) · Km não diminui na edição · Nome do colaborador padronizado pelo próprio banco · Cadastro e filtro por tipo de combustível · Dashboard reflete as operações |
 
 Os testes de integração usam as mesmas funções da API, placas com prefixo `TST` e limpam os dados antes e depois. Sem credenciais no ambiente, são pulados.
 

@@ -13,11 +13,11 @@ describe("marcas", () => {
   });
   it("recusa marca fora da lista (ex.: erro de digitação)", () => {
     expect(marcaOficial("Volkswagem")).toBeNull();
-    const r = veiculoSchema.safeParse({ placa: "ABC1234", marca: "Volkswagem", modelo: "Gol", km_atual: 0 });
+    const r = veiculoSchema.safeParse({ placa: "ABC1234", marca: "Volkswagem", modelo: "Gol", km_atual: 0, combustivel: "flex" });
     expect(r.success).toBe(false);
   });
   it("grava a marca com a grafia oficial", () => {
-    const r = veiculoSchema.parse({ placa: "ABC1234", marca: "fiat", modelo: "Uno", km_atual: 0 });
+    const r = veiculoSchema.parse({ placa: "ABC1234", marca: "fiat", modelo: "Uno", km_atual: 0, combustivel: "flex" });
     expect(r.marca).toBe("Fiat");
   });
 });

@@ -2,6 +2,7 @@ import { z } from "zod";
 import { normalizarPlaca, placaValida } from "./placa";
 import { marcaOficial } from "./marcas";
 import { formatarNome } from "./nome";
+import { TIPOS_COMBUSTIVEL } from "./combustivel";
 
 const km = z.coerce
   .number({ invalid_type_error: "Informe a quilometragem." })
@@ -28,6 +29,7 @@ export const veiculoSchema = z.object({
   }),
   modelo: texto("o modelo"),
   km_atual: km,
+  combustivel: z.enum(TIPOS_COMBUSTIVEL, { errorMap: () => ({ message: "Selecione o tipo de combustível." }) }),
 });
 
 export const veiculoEdicaoSchema = veiculoSchema.partial();

@@ -7,6 +7,7 @@ export interface Veiculo {
   modelo: string;
   km_atual: number;
   status: StatusVeiculo;
+  combustivel: import("./combustivel").Combustivel;
   created_at: string;
   updated_at: string;
 }

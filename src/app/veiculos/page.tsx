@@ -5,18 +5,20 @@ import { api, ErroApi } from "@/lib/api";
 import { formatKm, formatPlaca } from "@/lib/format";
 import type { Utilizacao, Veiculo } from "@/lib/tipos";
 import { StatusBadge } from "@/components/StatusBadge";
+import { COMBUSTIVEIS } from "@/lib/combustivel";
 import { CampoMarca, CampoModelo } from "@/components/CampoMarca";
 import { FormRetirada } from "@/components/FormRetirada";
 import { ModalDevolucao } from "@/components/ModalDevolucao";
 import { Botao, Campo, Card, Carregando, Modal, Selecao, Titulo, Vazio } from "@/components/ui";
 
-type Form = { placa: string; marca: string; modelo: string; km_atual: string };
-const VAZIO: Form = { placa: "", marca: "", modelo: "", km_atual: "" };
+type Form = { placa: string; marca: string; modelo: string; km_atual: string; combustivel: string };
+const VAZIO: Form = { placa: "", marca: "", modelo: "", km_atual: "", combustivel: "" };
 
 export default function VeiculosPage() {
   const [veiculos, setVeiculos] = useState<Veiculo[] | null>(null);
   const [busca, setBusca] = useState("");
   const [status, setStatus] = useState("");
+  const [combustivel, setCombustivel] = useState("");
   const [editando, setEditando] = useState<Veiculo | null>(null);
   const [aberto, setAberto] = useState(false);
   const [form, setForm] = useState<Form>(VAZIO);
@@ -29,8 +31,9 @@ export default function VeiculosPage() {
     const p = new URLSearchParams();
     if (busca) p.set("busca", busca);
     if (status) p.set("status", status);
+    if (combustivel) p.set("combustivel", combustivel);
     api<Veiculo[]>(`/api/veiculos?${p}`).then(setVeiculos).catch((e) => toast.error(e.message));
-  }, [busca, status]);
+  }, [busca, status, combustivel]);
 
   useEffect(() => {
     const t = setTimeout(carregar, 250); // espera a digitação parar
@@ -46,7 +49,7 @@ export default function VeiculosPage() {
 
   function abrirEdicao(v: Veiculo) {
     setEditando(v);
-    setForm({ placa: formatPlaca(v.placa), marca: v.marca, modelo: v.modelo, km_atual: String(v.km_atual) });
+    setForm({ placa: formatPlaca(v.placa), marca: v.marca, modelo: v.modelo, km_atual: String(v.km_atual), combustivel: v.combustivel });
     setErros({});
     setAberto(true);
   }
@@ -118,13 +121,24 @@ export default function VeiculosPage() {
             <option value="disponivel">Disponíveis</option>
             <option value="em_uso">Em uso</option>
           </select>
+          <select
+            value={combustivel}
+            onChange={(e) => setCombustivel(e.target.value)}
+            aria-label="Filtrar por combustível"
+            className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+          >
+            <option value="">Todos os combustíveis</option>
+            {Object.entries(COMBUSTIVEIS).map(([valor, rotulo]) => (
+              <option key={valor} value={valor}>{rotulo}</option>
+            ))}
+          </select>
         </div>
 
         {!veiculos ? (
           <Carregando />
         ) : veiculos.length === 0 ? (
-          <Vazio titulo={busca || status ? "Nenhum veículo encontrado." : "Nenhum veículo cadastrado ainda."}>
-            {!busca && !status && "Clique em “Novo veículo” para cadastrar o primeiro."}
+          <Vazio titulo={busca || status || combustivel ? "Nenhum veículo encontrado." : "Nenhum veículo cadastrado ainda."}>
+            {!busca && !status && !combustivel && "Clique em “Novo veículo” para cadastrar o primeiro."}
           </Vazio>
         ) : (
           <div className="overflow-x-auto">
@@ -133,6 +147,7 @@ export default function VeiculosPage() {
                 <tr>
                   <th className="px-4 py-3">Placa</th>
                   <th className="px-4 py-3">Marca / modelo</th>
+                  <th className="px-4 py-3">Combustível</th>
                   <th className="px-4 py-3 text-right">Km atual</th>
                   <th className="px-4 py-3">Status</th>
                   <th className="px-4 py-3" />
@@ -145,6 +160,7 @@ export default function VeiculosPage() {
                     <td className="px-4 py-3">
                       {v.marca} <span className="text-slate-500">{v.modelo}</span>
                     </td>
+                    <td className="px-4 py-3 text-slate-600">{COMBUSTIVEIS[v.combustivel] ?? v.combustivel}</td>
                     <td className="px-4 py-3 text-right tabular-nums">{formatKm(v.km_atual)}</td>
                     <td className="px-4 py-3">
                       <StatusBadge status={v.status} />
@@ -177,6 +193,13 @@ export default function VeiculosPage() {
             <CampoMarca valor={form.marca} onChange={(marca) => setForm((f) => ({ ...f, marca }))} erro={erros.marca} />
             <CampoModelo marca={form.marca} valor={form.modelo} onChange={(modelo) => setForm((f) => ({ ...f, modelo }))} erro={erros.modelo} />
           </div>
+          <Selecao rotulo="Tipo de combustível" value={form.combustivel} erro={erros.combustivel}
+            onChange={(e) => setForm((f) => ({ ...f, combustivel: e.target.value }))}>
+            <option value="">Selecione…</option>
+            {Object.entries(COMBUSTIVEIS).map(([valor, rotulo]) => (
+              <option key={valor} value={valor}>{rotulo}</option>
+            ))}
+          </Selecao>
           <Campo rotulo="Quilometragem atual" type="number" min={editando?.km_atual ?? 0} inputMode="numeric"
             value={form.km_atual} onChange={set("km_atual")} erro={erros.km_atual}
             disabled={editando?.status === "em_uso"}

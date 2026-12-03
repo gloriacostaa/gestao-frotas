@@ -6,7 +6,7 @@
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { getSupabase } from "@/lib/supabase";
 import {
-  criarVeiculo, editarVeiculo, obterVeiculo, registrarDevolucao, registrarSaida, resumo,
+  criarVeiculo, editarVeiculo, listarVeiculos, obterVeiculo, registrarDevolucao, registrarSaida, resumo,
 } from "@/lib/frota";
 import type { Veiculo } from "@/lib/tipos";
 
@@ -24,7 +24,7 @@ async function limpar() {
 
 let seq = 0;
 const placaTeste = () => `TST${Math.floor(Math.random() * 10)}A${String(++seq).padStart(2, "0")}`;
-const novoVeiculo = (km = 1000) => criarVeiculo({ placa: placaTeste(), marca: "Fiat", modelo: "Teste Integração", km_atual: km });
+const novoVeiculo = (km = 1000) => criarVeiculo({ placa: placaTeste(), marca: "Fiat", modelo: "Teste Integração", km_atual: km, combustivel: "flex" });
 const agora = () => new Date().toISOString();
 
 describe.skipIf(!temCredenciais)("regras da frota (Supabase)", () => {
@@ -91,7 +91,7 @@ describe.skipIf(!temCredenciais)("regras da frota (Supabase)", () => {
   it("não permite placa duplicada, mesmo digitada de outro jeito", async () => {
     const v: Veiculo = await novoVeiculo();
     const comHifen = `${v.placa.slice(0, 3)}-${v.placa.slice(3)}`.toLowerCase();
-    await expect(criarVeiculo({ placa: comHifen, marca: "Ford", modelo: "Y", km_atual: 0 })).rejects.toThrow(
+    await expect(criarVeiculo({ placa: comHifen, marca: "Ford", modelo: "Y", km_atual: 0, combustivel: "flex" })).rejects.toThrow(
       /Já existe um veículo/,
     );
   });
@@ -109,6 +109,17 @@ describe.skipIf(!temCredenciais)("regras da frota (Supabase)", () => {
     });
     expect(error).toBeNull();
     expect(data.colaborador).toBe("Ana Beatriz da Souza");
+  });
+
+  it("cadastra o tipo de combustível e filtra por ele", async () => {
+    const v = await criarVeiculo({ placa: placaTeste(), marca: "Volvo", modelo: "FH", km_atual: 0, combustivel: "diesel" });
+    expect(v.combustivel).toBe("diesel");
+    const diesel = await listarVeiculos({ combustivel: "diesel" });
+    expect(diesel.some((x) => x.id === v.id)).toBe(true);
+    expect(diesel.every((x) => x.combustivel === "diesel")).toBe(true);
+    const flex = await listarVeiculos({ combustivel: "flex" });
+    expect(flex.some((x) => x.id === v.id)).toBe(false);
+    await expect(criarVeiculo({ placa: placaTeste(), marca: "Fiat", modelo: "Uno", km_atual: 0, combustivel: "agua" })).rejects.toThrow();
   });
 
   it("dashboard reflete retirada e devolução", async () => {

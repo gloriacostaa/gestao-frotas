@@ -7,6 +7,7 @@ import { getSupabase } from "./supabase";
 import { ErroApp, traduzirErroBanco } from "./erros";
 import { devolucaoSchema, saidaSchema, veiculoEdicaoSchema, veiculoSchema } from "./schemas";
 import type { Resumo, Utilizacao, Veiculo } from "./tipos";
+import { COMBUSTIVEIS } from "./combustivel";
 
 const db = () => getSupabase();
 
@@ -17,8 +18,11 @@ function checar<T>(res: { data: T | null; error: unknown }): T {
 
 // ---------- Veículos ----------
 
-export async function listarVeiculos(filtro: { busca?: string; status?: string } = {}): Promise<Veiculo[]> {
+export async function listarVeiculos(
+  filtro: { busca?: string; status?: string; combustivel?: string } = {},
+): Promise<Veiculo[]> {
   let q = db().from("veiculos").select("*").order("placa");
+  if (filtro.combustivel && filtro.combustivel in COMBUSTIVEIS) q = q.eq("combustivel", filtro.combustivel);
   if (filtro.status === "disponivel" || filtro.status === "em_uso") q = q.eq("status", filtro.status);
   if (filtro.busca?.trim()) {
     const b = filtro.busca.trim().replace(/[,()%]/g, "");

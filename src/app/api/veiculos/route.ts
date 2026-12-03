@@ -8,7 +8,11 @@ export async function GET(req: NextRequest) {
   try {
     const p = req.nextUrl.searchParams;
     return NextResponse.json(
-      await listarVeiculos({ busca: p.get("busca") ?? undefined, status: p.get("status") ?? undefined }),
+      await listarVeiculos({
+        busca: p.get("busca") ?? undefined,
+        status: p.get("status") ?? undefined,
+        combustivel: p.get("combustivel") ?? undefined,
+      }),
     );
   } catch (e) {
     return respostaErro(e);

@@ -58,6 +58,7 @@ Abaixo, a lista **Em uso agora** mostra quem está com cada veículo e desde qua
 
 - Digite no campo **Buscar** parte da placa, da marca ou do modelo — a lista filtra enquanto você digita. A placa pode ser buscada com ou sem hífen.
 - Use **Todos os status** para ver só os disponíveis ou só os em uso.
+- Use **Todos os combustíveis** para filtrar pelo tipo de combustível (ex.: só os Diesel).
 - Cada linha mostra placa, marca/modelo, km atual e status:
   - <span>🟢</span> **Disponível** — pode ser retirado (botão **Retirar**).
   - <span>🟠</span> **Em uso** — está com alguém (botão **Devolver**).
@@ -79,6 +80,7 @@ Abaixo, a lista **Em uso agora** mostra quem está com cada veículo e desde qua
    - **Modelo** — depois de escolher a marca, o campo sugere os modelos dela. Se o modelo não estiver na lista, pode digitar livremente.
 
      ![Sugestões de modelo](img/05-modelo-sugestoes.png)
+   - **Tipo de combustível** — Flex, Gasolina, Etanol, Diesel, Elétrico, Híbrido ou GNV.
    - **Quilometragem atual** do veículo.
 3. Clique em **Cadastrar**. Todo veículo novo começa como **Disponível**.
 
