@@ -8,13 +8,17 @@ Sistema web simplificado para gerenciar a frota de veículos de uma empresa: cad
 
 > Todos os dados são fictícios.
 
+📘 **Documentação:** [Manual do usuário (com telas)](docs/MANUAL.md) · [Documentação técnica](docs/TECNICO.md) · [Design e decisões](docs/superpowers/specs/2026-12-03-gestao-frotas-design.md)
+
+![Dashboard](docs/img/01-dashboard.png)
+
 ## Funcionalidades
 
 | Aba | O que faz |
 |---|---|
 | **Dashboard** | Total de veículos, disponíveis, em utilização, km total percorrida nas utilizações encerradas e lista "Em uso agora". |
-| **Veículos** | Cadastrar, editar e consultar (busca por placa/marca/modelo e filtro por status). |
-| **Utilizações** | Registrar retirada (veículo, colaborador, data, km de saída) e devolução (km final), com km percorrida calculada na hora. |
+| **Veículos** | Cadastrar, editar e consultar (busca por placa/marca/modelo e filtro por status). Marca escolhida de uma lista com sugestões; modelos sugeridos pela marca. Botões **Retirar**/**Devolver** direto na linha. |
+| **Utilizações** | Registrar retirada (veículo, colaborador, data, km de saída) e devolução (km final), com km percorrida calculada na hora e confirmação quando passa de 1.000 km. |
 | **Histórico** | Todas as utilizações, com filtros por veículo, colaborador, período e situação, e total de km do filtro. |
 
 ### Regras de negócio (garantidas no banco)
