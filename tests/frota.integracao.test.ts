@@ -102,6 +102,15 @@ describe.skipIf(!temCredenciais)("regras da frota (Supabase)", () => {
     expect((await editarVeiculo(v.id, { km_atual: 900 })).km_atual).toBe(900);
   });
 
+  it("o banco padroniza o nome do colaborador mesmo sem passar pela API", async () => {
+    const v = await novoVeiculo(10);
+    const { data, error } = await getSupabase().rpc("registrar_saida", {
+      p_veiculo_id: v.id, p_colaborador: "  ana   beatriz DA souza ", p_data_saida: agora(), p_km_saida: 10,
+    });
+    expect(error).toBeNull();
+    expect(data.colaborador).toBe("Ana Beatriz da Souza");
+  });
+
   it("dashboard reflete retirada e devolução", async () => {
     const antes = await resumo();
     const v = await novoVeiculo(100);

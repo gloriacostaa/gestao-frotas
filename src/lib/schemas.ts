@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { normalizarPlaca, placaValida } from "./placa";
 import { marcaOficial } from "./marcas";
+import { formatarNome } from "./nome";
 
 const km = z.coerce
   .number({ invalid_type_error: "Informe a quilometragem." })
@@ -33,7 +34,7 @@ export const veiculoEdicaoSchema = veiculoSchema.partial();
 
 export const saidaSchema = z.object({
   veiculo_id: z.string().uuid("Selecione um veículo."),
-  colaborador: texto("o nome do colaborador"),
+  colaborador: texto("o nome do colaborador").transform(formatarNome),
   data_saida: data,
   km_saida: km,
 });

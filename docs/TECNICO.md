@@ -99,9 +99,11 @@ src/
     schemas.ts                Esquemas zod
     erros.ts                  Tradução de erros do banco → mensagens em português
     marcas.ts                 Lista de marcas/modelos e busca sem acento
+    nome.ts                   Padronização do nome do colaborador
     placa.ts, format.ts, tipos.ts, supabase.ts, api.ts
 supabase/
-  migrations/                 001_schema.sql, 002_grants_service_role.sql
+  migrations/                 001_schema.sql, 002_grants_service_role.sql,
+                              003_padroniza_colaborador.sql
   seed.sql                    Dados fictícios
 tests/                        Vitest (unitários + integração)
 docs/                         Esta documentação, manual e design
@@ -166,6 +168,8 @@ Implementadas em funções PL/pgSQL transacionais:
 3. Fecha a utilização e atualiza o veículo: `status = disponivel`, `km_atual = km_retorno`.
 
 **Trigger de edição de veículo:** a km só aumenta e não muda com o veículo em uso; o status só muda junto com as funções acima.
+
+**Nome do colaborador** (`formatar_nome` + gatilho, migração `003`): todo nome é gravado padronizado — primeira letra de cada palavra maiúscula, partículas (*da, de, do, das, dos, e*) minúsculas: `"ana  beatriz DA souza"` → `"Ana Beatriz da Souza"`. A mesma regra existe em `src/lib/nome.ts`, usada pela tela (maiúscula já enquanto digita) e pela API.
 
 **`dashboard_resumo()`**: total, disponíveis, em uso e soma de `km_percorrido` das utilizações encerradas.
 
@@ -236,13 +240,14 @@ curl -X POST $BASE/utilizacoes -H "Content-Type: application/json" \
 npm test
 ```
 
-**20 testes** (Vitest):
+**25 testes** (Vitest):
 
 | Arquivo | Tipo | O que cobre |
 |---|---|---|
 | `tests/placa.test.ts` | unitário | Normalização e formatos de placa; validação do cadastro |
 | `tests/marcas.test.ts` | unitário | Sugestão de marcas/modelos, grafia oficial, marca inválida recusada |
-| `tests/frota.integracao.test.ts` | integração (Supabase real) | Retirada: status **disponível → em uso** e km atualizada · Devolução: **em uso → disponível**, km atualizada, km percorrida calculada · Retirada de veículo em uso recusada · Km de saída/retorno inválidas · Devolução duplicada · **Placa duplicada** (inclusive com hífen/minúsculas) · Km não diminui na edição · Dashboard reflete as operações |
+| `tests/nome.test.ts` | unitário | Nome do colaborador padronizado (maiúsculas, partículas, acentos) |
+| `tests/frota.integracao.test.ts` | integração (Supabase real) | Retirada: status **disponível → em uso** e km atualizada · Devolução: **em uso → disponível**, km atualizada, km percorrida calculada · Retirada de veículo em uso recusada · Km de saída/retorno inválidas · Devolução duplicada · **Placa duplicada** (inclusive com hífen/minúsculas) · Km não diminui na edição · Nome do colaborador padronizado pelo próprio banco · Dashboard reflete as operações |
 
 Os testes de integração usam as mesmas funções da API, placas com prefixo `TST` e limpam os dados antes e depois. Sem credenciais no ambiente, são pulados.
 
@@ -276,6 +281,7 @@ A Vercel está ligada ao repositório: **cada push na `main` publica automaticam
 |---|---|
 | `v1.0` | Entrega inicial: requisitos mínimos, regras no banco, testes, deploy. |
 | `v1.1` | UX: marca com lista e sugestões, modelos por marca, Retirar/Devolver na lista, alerta de km alta. |
+| `v1.2` | Nome do colaborador padronizado (tela, API e banco); documentação com telas. |
 
 Para voltar a uma versão: `git checkout v1.0` (local) ou, na Vercel, *Deployments → … → Promote to Production* no deploy desejado.
 
@@ -285,6 +291,6 @@ Para voltar a uma versão: `git checkout v1.0` (local) ou, na Vercel, *Deploymen
 
 - Sem autenticação/perfis (fora do escopo pedido). Com login, o próximo passo seria trocar a chave do servidor por sessão do usuário + políticas RLS.
 - Histórico sem paginação — suficiente para o volume atual.
-- Colaborador é texto livre; sugestão de nomes já usados evitaria duplicidades (“João” × “joao silva”).
+- Colaborador é texto livre (já padronizado em maiúsculas); sugerir nomes já usados evitaria variações como “João” × “João Silva”.
 - Máscara automática na placa durante a digitação.
 - Listas de marcas/modelos estão no código; poderiam virar tabela no banco.

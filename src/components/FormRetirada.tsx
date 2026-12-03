@@ -4,6 +4,7 @@ import { toast } from "sonner";
 import { api, ErroApi } from "@/lib/api";
 import { agoraLocal, formatKm, formatPlaca } from "@/lib/format";
 import type { Veiculo } from "@/lib/tipos";
+import { capitalizarAoDigitar, formatarNome } from "@/lib/nome";
 import { Botao, Campo, Selecao } from "./ui";
 
 type Props = {
@@ -87,8 +88,10 @@ export function FormRetirada({ veiculos, veiculoFixo, onSucesso, onRecarregar, o
           ))}
         </Selecao>
       )}
-      <Campo rotulo="Colaborador" value={colaborador} onChange={(e) => setColaborador(e.target.value)}
-        erro={erros.colaborador} placeholder="Nome de quem vai usar o veículo" autoFocus={!!veiculoFixo} />
+      <Campo rotulo="Colaborador" value={colaborador} autoFocus={!!veiculoFixo} autoCapitalize="words"
+        onChange={(e) => setColaborador(capitalizarAoDigitar(e.target.value))}
+        onBlur={() => setColaborador((c) => formatarNome(c))}
+        erro={erros.colaborador} placeholder="Nome de quem vai usar o veículo" />
       <div className="grid grid-cols-2 gap-4">
         <Campo rotulo="Data e hora de saída" type="datetime-local" value={data} max={agoraLocal()}
           onChange={(e) => setData(e.target.value)} erro={erros.data_saida} />

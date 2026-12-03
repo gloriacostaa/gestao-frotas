@@ -113,7 +113,7 @@ No bloco **Registrar retirada**, escolha o veículo — só aparecem os **dispon
 
 ### Preenchendo a retirada
 
-- **Colaborador** — nome de quem vai usar o veículo.
+- **Colaborador** — nome de quem vai usar o veículo. A primeira letra de cada nome fica maiúscula sozinha enquanto você digita, e ao sair do campo o nome é ajustado (`joão DA silva` → **João da Silva**).
 - **Data e hora de saída** — já vem com o horário atual; ajuste se a saída foi antes.
 - **Km de saída** — já vem preenchida com a km atual do veículo. Só pode ser **igual ou maior** que ela.
 
@@ -168,6 +168,7 @@ Essas regras valem sempre — pela tela e também para qualquer sistema que use 
 | Km automática | O veículo assume a km de saída na retirada e a de retorno na devolução. |
 | Datas coerentes | Não aceita data no futuro, devolução antes da saída, nem retirada antes da última devolução daquele veículo. |
 | Marca padronizada | Só marcas da lista, sempre com a mesma grafia. |
+| Nome padronizado | `ana` é gravado como **Ana**; `maria DOS santos` como **Maria dos Santos**. |
 
 ---
 
